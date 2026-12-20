@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasper | Student Developer</title>
+<meta name="description" content="Kasper’s personal website: software projects and Discord bot development.">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--bd:#e2e8f0;--tx:#0f172a;--mut:#64748b;--soft:#f0f9ff;--ac:#0284c7}
+html.dark{--bg:#0f172a;--card:#1e293b;--bd:#334155;--tx:#e2e8f0;--mut:#94a3b8;--soft:#0c4a6e;--ac:#38bdf8}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);margin:0;transition:background .3s,color .3s}
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd)}
+.nav-in{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{font-weight:700;color:var(--tx);text-decoration:none}
+.links{display:flex;gap:20px;overflow-x:auto;flex:1;justify-content:flex-end;font-weight:500;font-size:15px;white-space:nowrap;scrollbar-width:none}
+.links a{color:var(--mut);text-decoration:none;transition:color .2s}.links a:hover{color:var(--ac)}
+.pill{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:48px 20px 60px;display:flex;flex-direction:column;gap:4rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;transition:transform .25s,border-color .25s,box-shadow .25s}
+a.card{color:inherit;text-decoration:none}
+a.card:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 8px 24px -12px rgba(2,132,199,.35)}
+.section-title{font-size:1.35rem;font-weight:600;margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:1px solid var(--bd)}
+.mut{color:var(--mut)}
+.avatar{width:136px;height:136px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);display:block;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:var(--soft);color:var(--ac);border-radius:999px;font-size:13px;font-weight:600}
+.icon-box{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--soft);color:var(--ac)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--ac);color:var(--ac);background:transparent;transition:opacity .2s;cursor:pointer;font-family:inherit}
+.btn:hover{opacity:.85}
+.tl{border-left:2px solid var(--bd);margin-left:8px;display:flex;flex-direction:column;gap:28px}
+.tl>div{position:relative;padding-left:28px}
+.tl>div::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--ac);border:3px solid var(--bg)}
+.tag{background:var(--soft);color:var(--ac);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+#top{position:fixed;right:20px;bottom:20px;width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+html.dark #top{color:#0f172a}
+#top.show{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="nav-in">
+  <a class="brand" href="#top-of-page">Kasper</a>
+  <div class="links">
+    <a href="#about">About</a><a href="#projects">Projects</a><a href="#development-updates">Development &amp; Updates</a><a href="#contact">Contact</a>
+  </div>
+  <button class="pill" id="theme" aria-label="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+</div></nav>
+
+<div class="wrap" id="top-of-page">
+
+<header class="rv flex flex-col md:flex-row items-center gap-8">
+  <img class="avatar" src="profile.jpg" alt="Portrait of Kasper">
+  <div class="text-center md:text-left">
+    <div class="badge mb-4"><i class="fa-solid fa-graduation-cap"></i> Secondary 3 Student</div>
+    <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-3">Kasper</h1>
+    <p class="text-lg md:text-xl mut max-w-xl leading-relaxed">Student developer building Discord bots and web projects, with an interest in clean, practical software.</p>
+  </div>
+</header>
+
+<section id="about" class="rv">
+  <h2 class="section-title">About</h2>
+  <div class="grid md:grid-cols-3 gap-8">
+    <p class="md:col-span-2 mut leading-relaxed">I began programming in Secondary 2 and have been building steadily since. My main project is Carnoxs, a multipurpose Discord bot, which taught me how bots, commands and servers work in practice. I enjoy turning ideas into working software, and I am always looking for the next thing to build and learn.</p>
+    <div class="card p-5 self-start">
+      <div class="text-sm mut">Currently</div>
+      <div class="font-semibold">Secondary 3 student</div>
+      <div class="text-sm mut mt-3">Age</div>
+      <div class="font-semibold" id="age">--</div>
+      <div class="text-sm mut mt-3">Focus</div>
+      <div class="font-semibold">Web &amp; Discord bot development</div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="rv">
+  <h2 class="section-title">Projects</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="https://carnoxs.web.app" target="_blank" rel="noopener" class="card p-6 block">
+      <div class="flex items-center gap-3 mb-3"><div class="icon-box"><i class="fa-solid fa-robot"></i></div><h3 class="font-semibold text-xl">Carnox</h3><span class="tag">Active</span></div>
+      <p class="mut leading-relaxed">Website for Carnoxs, a multipurpose Discord bot, featuring command documentation, live bot statistics and feature highlights.</p>
+      <div class="font-semibold mt-4 text-sm" style="color:var(--ac)">Visit carnoxs.web.app <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+    <a href="https://revision-town.web.app" target="_blank" rel="noopener" class="card p-6 block">
+      <div class="flex items-center gap-3 mb-3"><div class="icon-box"><i class="fa-solid fa-book-open"></i></div><h3 class="font-semibold text-xl">Revision Town</h3><span class="tag">Study tool</span></div>
+      <p class="mut leading-relaxed">A study and revision platform with AI-powered tools to help students create study materials and organise revision.</p>
+      <div class="font-semibold mt-4 text-sm" style="color:var(--ac)">Visit revision-town.web.app <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+    <a href="/minigames" class="card p-6 block">
+      <div class="flex items-center gap-3 mb-3"><div class="icon-box"><i class="fa-solid fa-gamepad"></i></div><h3 class="font-semibold text-xl">Minigames</h3><span class="tag">New</span></div>
+      <p class="mut leading-relaxed">Browser games built with vanilla JavaScript: Tic-Tac-Toe, Memory Match, Memory Grid, Reaction Time, Guess the Number and Snake.</p>
+      <div class="font-semibold mt-4 text-sm" style="color:var(--ac)">Play in browser <i class="fa-solid fa-arrow-right"></i></div>
+    </a>
+  </div>
+</section>
+
+<section id="development-updates" class="rv">
+  <h2 class="section-title">Development &amp; Updates</h2>
+  <div class="tl" id="development-updates-list">
+    <div><div class="font-semibold">Secondary 2: Began programming</div><p class="mut">Wrote my first programs and committed to learning to code seriously.</p></div>
+    <div><div class="font-semibold">Started Discord bot development</div><p class="mut">Learned how bots, commands and servers work by building Carnoxs.</p></div>
+    <div><div class="font-semibold">Launched the Carnox website</div><p class="mut">Published a site with documentation, statistics and feature details for the bot.</p></div>
+    <div><div class="font-semibold">Secondary 3: Expanding the portfolio</div><p class="mut">Built this personal site and a set of browser-based minigames.</p></div>
+    <div><div class="text-sm mut">1 Dec 2026</div><div class="font-semibold">Portfolio redesign</div><p class="mut">Refreshed the site with a cleaner layout, updated content and improved dark mode.</p></div>
+    <div><div class="text-sm mut">30 Nov 2026</div><div class="font-semibold">Minigames released</div><p class="mut">Four small browser games are now available on their own page.</p></div>
+    <div><div class="text-sm mut">Ongoing</div><div class="font-semibold">Carnoxs development</div><p class="mut">Continuing to add features and improvements to the Discord bot.</p></div>
+  </div>
+  <div class="mt-6" id="updates-more-wrap" style="display:none">
+    <button class="btn" id="updates-more-btn" type="button"></button>
+  </div>
+</section>
+
+<section id="contact" class="rv">
+  <h2 class="section-title">Connect</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <a href="https://github.com/kvzpxr" target="_blank" rel="noopener" class="card p-6 flex items-center gap-5">
+      <div class="icon-box" style="width:56px;height:56px;font-size:26px"><i class="fa-brands fa-github"></i></div>
+      <div><div class="font-semibold text-lg">GitHub</div><div class="mut">@kvzpxr</div></div>
+    </a>
+    <a href="https://www.instagram.com/kvzpxr_/" target="_blank" rel="noopener" class="card p-6 flex items-center gap-5">
+      <div class="icon-box" style="width:56px;height:56px;font-size:26px"><i class="fa-brands fa-instagram"></i></div>
+      <div><div class="font-semibold text-lg">Instagram</div><div class="mut">@kvzpxr_</div></div>
+    </a>
+  </div>
+</section>
+
+</div>
+
+<footer class="text-center mut text-sm pb-10">
+  © 2026 Kasper. All rights reserved.
+</footer>
+<button id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+
+// Theme
+const themeIcon = () => $('theme').innerHTML = '<i class="fa-solid fa-' + (document.documentElement.classList.contains('dark') ? 'sun' : 'moon') + '"></i>';
+themeIcon();
+$('theme').onclick = () => { const d = document.documentElement.classList.toggle('dark'); store('theme', d ? 'dark' : 'light'); themeIcon(); };
+
+// Age
+const today = new Date();
+let age = today.getFullYear() - 2012;
+if (today.getMonth() < 8 || (today.getMonth() === 8 && today.getDate() < 4)) age--;
+$('age').textContent = age + ' years old';
+
+// Scroll reveal
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  io.unobserve(e.target);
+}), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+// Smooth nav scrolling without changing the address bar
+document.querySelectorAll('.links a, .brand').forEach(a => a.onclick = e => {
+  const h = a.getAttribute('href');
+  if (!h || h[0] !== '#') return;
+  e.preventDefault();
+  if (h === '#top-of-page') scrollTo({ top: 0, behavior: 'smooth' });
+  else document.querySelector(h).scrollIntoView({ behavior: 'smooth' });
+});
+
+// Back to top
+const topBtn = $('top');
+addEventListener('scroll', () => topBtn.classList.toggle('show', scrollY > 500), { passive: true });
+topBtn.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+</script>
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+try {
+  if (firebaseConfig.apiKey) {
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const combined = await getDoc(doc(db, "siteContent", "developmentUpdates"));
+    let items;
+    if (combined.exists() && Array.isArray(combined.data().items)) {
+      items = combined.data().items;
+    } else {
+      // Backward-compatible migration display for content saved by the old owner panel.
+      const [u, t] = await Promise.all([
+        getDoc(doc(db, "siteContent", "updates")),
+        getDoc(doc(db, "siteContent", "timeline"))
+      ]);
+      const oldUpdates = u.exists() && Array.isArray(u.data().items) ? u.data().items : [];
+      const oldTimeline = t.exists() && Array.isArray(t.data().items) ? t.data().items : [];
+      items = [...oldTimeline, ...oldUpdates];
+    }
+    if (items.length) {
+      const root = document.getElementById("development-updates-list");
+      const moreWrap = document.getElementById("updates-more-wrap");
+      const moreBtn = document.getElementById("updates-more-btn");
+      const INITIAL_VISIBLE = 10;
+      let showAll = false;
+      const renderUpdates = () => {
+        root.replaceChildren();
+        const visible = showAll ? items : items.slice(0, INITIAL_VISIBLE);
+        visible.forEach(item => {
+          const entry = document.createElement("div");
+          const date = document.createElement("div"); date.className = "text-sm mut"; date.textContent = item.date || "";
+          const heading = document.createElement("div"); heading.className = "font-semibold"; heading.textContent = item.title || "";
+          const desc = document.createElement("p"); desc.className = "mut"; desc.textContent = item.description || "";
+          if (item.date) entry.append(date);
+          entry.append(heading, desc);
+          root.append(entry);
+        });
+        if (items.length > INITIAL_VISIBLE) {
+          moreWrap.style.display = "";
+          const hiddenCount = items.length - INITIAL_VISIBLE;
+          moreBtn.textContent = showAll ? "Show less" : `View more (${hiddenCount} more)`;
+        } else {
+          moreWrap.style.display = "none";
+        }
+      };
+      moreBtn.onclick = () => { showAll = !showAll; renderUpdates(); };
+      renderUpdates();
+    }
+  }
+} catch (err) { console.warn("Could not load published development updates.", err); }
+</script>
+</body>
+</html>
