@@ -1,0 +1,39 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy live site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Firebase service account secret
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KVZPXR }}
+        run: |
+          if [ -z "$SA_KEY" ]; then
+            echo "::error::Missing repository secret FIREBASE_SERVICE_ACCOUNT_KVZPXR. Run 'firebase init hosting:github' locally or add a Firebase Hosting Admin service account JSON key under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Deploy to Firebase Hosting (live)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KVZPXR }}
+          channelId: live
+          projectId: kvzpxr
