@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Panel | Kasper</title>
+<style>
+:root{color-scheme:light dark;--bg:#0f172a;--panel:#1e293b;--line:#334155;--txt:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px 60px;background:var(--bg);color:var(--txt);font:15px system-ui,sans-serif}
+main{max-width:900px;margin:auto}a{color:var(--accent)}h1{margin-bottom:4px}.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+button,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);padding:7px 10px;background:var(--bg);color:var(--txt)}
+button{cursor:pointer;background:#0369a1;border-color:#0284c7;color:white;font-weight:650;font-size:13px;padding:7px 12px}button:disabled{opacity:.4;cursor:not-allowed}button.secondary{background:transparent}button.icon{padding:4px 8px;font-size:12px;background:transparent;border-color:var(--line)}button.icon:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}button.icon.danger{background:#991b1b;border-color:#b91c1c;color:#fff}button.icon.danger:hover:not(:disabled){opacity:.9;border-color:#dc2626;color:#fff}
+input,textarea{width:100%;margin:3px 0 0;font-size:14px}textarea{min-height:48px;resize:vertical;line-height:1.4}label{display:block;font-size:12px;color:var(--muted)}
+.entry{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.entry-idx{font-size:12px;font-weight:700;color:var(--muted)}
+.entry-actions{display:flex;gap:6px;align-items:center}
+.entry-grid{display:grid;grid-template-columns:180px 1fr;gap:8px;margin-bottom:6px}
+@media(max-width:560px){.entry-grid{grid-template-columns:1fr}}
+.actions-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#app{display:none}.status{padding:10px 0;min-height:28px}small{color:var(--muted)}
+</style>
+</head>
+<body><main>
+<a href="/">← View website</a><h1>Owner panel</h1><p class="muted">Manage everything shown in the Development & Updates section.</p>
+<section class="panel" id="login">
+  <h2>Owner sign-in</h2><p>Sign in with the Google account authorized for this site.</p>
+  <button id="signin">Sign in with Google</button><div class="status" id="login-status" role="status"></div>
+</section>
+<div id="app">
+  <div class="panel row"><div><strong id="identity">Signed in</strong><div class="muted">Owner access verified</div></div><button class="secondary" id="signout">Sign out</button></div>
+  <section class="panel"><div class="row"><div><h2>Development &amp; Updates</h2><small>Add milestones, releases, improvements or any other information.</small></div><button id="add-entry">Add entry</button></div><div id="entries"></div><div class="actions-bar"><button id="toggle-more" class="secondary" style="display:none"></button><button id="save-entries">Save changes</button></div></section>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig, OWNER_EMAIL_SHA256 } from "./firebase-config.js";
+
+const $ = id => document.getElementById(id);
+const sha256Hex = async text => {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+};
+if (!firebaseConfig.apiKey || !firebaseConfig.appId || !OWNER_EMAIL_SHA256) {
+  $("login-status").textContent = "Firebase configuration is incomplete in public/firebase-config.js.";
+  $("signin").disabled = true;
+} else {
+  const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  let entries = [];
+  let showAll = false;
+  const INITIAL_VISIBLE = 10;
+  const defaults = [
+    {date:"",title:"Secondary 2: Began programming",description:"Wrote my first programs and committed to learning to code seriously."},
+    {date:"",title:"Started Discord bot development",description:"Learned how bots, commands and servers work by building Carnoxs."},
+    {date:"",title:"Launched the Carnox website",description:"Published a site with documentation, statistics and feature details for the bot."},
+    {date:"",title:"Secondary 3: Expanding the portfolio",description:"Built this personal site and a set of browser-based minigames."},
+    {date:"1 Dec 2026",title:"Portfolio redesign",description:"Refreshed the site with a cleaner layout, updated content and improved dark mode."},
+    {date:"30 Nov 2026",title:"Minigames released",description:"Four small browser games are now available on their own page."},
+    {date:"Ongoing",title:"Carnoxs development",description:"Continuing to add features and improvements to the Discord bot."}
+  ];
+  $("signin").onclick = async () => {
+    $("login-status").textContent = "Opening Google sign-in…";
+    try { await signInWithPopup(auth, provider); }
+    catch (e) { $("login-status").textContent = "Sign-in failed: " + e.message; }
+  };
+  $("signout").onclick = () => signOut(auth);
+  onAuthStateChanged(auth, async user => {
+    $("login").style.display = user ? "none" : "block";
+    $("app").style.display = "none";
+    if (!user) return;
+    const emailHash = await sha256Hex((user.email || "").trim().toLowerCase());
+    if (!user.emailVerified || emailHash !== OWNER_EMAIL_SHA256) {
+      $("login").style.display = "block";
+      $("login-status").textContent = "This Google account is not authorized.";
+      await signOut(auth); return;
+    }
+    $("identity").textContent = user.email || "Authorized owner";
+    try {
+      const combined = await getDoc(doc(db,"siteContent","developmentUpdates"));
+      if (combined.exists() && Array.isArray(combined.data().items)) {
+        entries = combined.data().items;
+      } else {
+        // Import the existing separate collections once, preserving their content.
+        const [u,t] = await Promise.all([
+          getDoc(doc(db,"siteContent","updates")), getDoc(doc(db,"siteContent","timeline"))
+        ]);
+        const oldUpdates = u.exists() && Array.isArray(u.data().items) ? u.data().items : [];
+        const oldTimeline = t.exists() && Array.isArray(t.data().items) ? t.data().items : [];
+        entries = [...oldTimeline.map(x => ({date:"",...x})), ...oldUpdates];
+        if (!entries.length) entries = defaults.map(x => ({...x}));
+      }
+      draw();
+      $("app").style.display = "block";
+    } catch(e) { $("status").textContent = "Could not load content. Check Firestore setup/rules: " + e.message; }
+  });
+  function moveEntry(from, to) {
+    if (to < 0 || to >= entries.length) return;
+    const [moved] = entries.splice(from, 1);
+    entries.splice(to, 0, moved);
+    draw();
+  }
+  function draw() {
+    const root=$("entries"); root.replaceChildren();
+    const visible = showAll ? entries : entries.slice(0, INITIAL_VISIBLE);
+    visible.forEach((item,i) => {
+      const box=document.createElement("div"); box.className="entry";
+      const head=document.createElement("div"); head.className="entry-head";
+      const idx=document.createElement("span"); idx.className="entry-idx"; idx.textContent=`#${i+1}`;
+      const actions=document.createElement("div"); actions.className="entry-actions";
+      const up=document.createElement("button"); up.type="button"; up.className="icon"; up.textContent="↑"; up.title="Move up"; up.disabled=i===0;
+      up.onclick=()=>moveEntry(i,i-1);
+      const down=document.createElement("button"); down.type="button"; down.className="icon"; down.textContent="↓"; down.title="Move down"; down.disabled=i===entries.length-1;
+      down.onclick=()=>moveEntry(i,i+1);
+      const del=document.createElement("button"); del.type="button"; del.className="icon danger"; del.textContent="Delete"; del.title="Delete entry";
+      del.onclick=()=>{entries.splice(i,1);draw();};
+      actions.append(up,down,del);
+      head.append(idx,actions);
+      const grid=document.createElement("div"); grid.className="entry-grid";
+      const makeField=(key,label,placeholder,isTextarea=false) => {
+        const l=document.createElement("label"); l.textContent=label;
+        const el=document.createElement(isTextarea?"textarea":"input");
+        if (isTextarea) el.rows=2;
+        el.value=item[key]||""; el.placeholder=placeholder;
+        el.addEventListener("input",()=>entries[i][key]=el.value);
+        l.append(el);
+        return l;
+      };
+      grid.append(
+        makeField("date","Date (optional)","e.g. 4 Dec 2026"),
+        makeField("title","Title","Entry title")
+      );
+      const desc=makeField("description","Description","Add any information you want visitors to see",true);
+      box.append(head,grid,desc);
+      root.append(box);
+    });
+    const moreBtn=$("toggle-more");
+    if (entries.length > INITIAL_VISIBLE) {
+      moreBtn.style.display="inline-block";
+      const hiddenCount = entries.length - INITIAL_VISIBLE;
+      moreBtn.textContent = showAll ? "Show less" : `View more (${hiddenCount} more)`;
+    } else {
+      moreBtn.style.display="none";
+      showAll=false;
+    }
+    if (!entries.length) root.innerHTML='<p class="muted">No entries yet. Use “Add entry” to create one.</p>';
+  }
+  $("toggle-more").onclick=()=>{showAll=!showAll;draw();};
+  $("add-entry").onclick=()=>{entries.unshift({date:"",title:"",description:""});draw();};
+  $("save-entries").onclick=async()=>{
+    $("status").textContent="Saving…";
+    try {
+      await setDoc(doc(db,"siteContent","developmentUpdates"),{items:entries,updatedAt:new Date().toISOString()});
+      $("status").textContent="Saved successfully. Your Development & Updates section is now up to date.";
+    } catch(e) { $("status").textContent="Save failed: "+e.message; }
+  };
+}
+</script></body></html>
