@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minigames | Kasper</title>
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8fafc;--card:#fff;--bd:#e2e8f0;--tx:#1e293b;--mut:#64748b;--ac:#0ea5e9}
+html.dark{--bg:#0f172a;--card:#1e293b;--bd:#334155;--tx:#e2e8f0;--mut:#94a3b8}
+*{box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);margin:0;padding:24px 16px 60px}
+.w{max-width:520px;margin:0 auto}
+a.back{color:var(--ac);text-decoration:none;font-weight:600}
+h1{font-size:2.4rem;font-weight:800;margin:12px 0 4px}
+.mut{color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{font-family:inherit}
+.tab,.btn{border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;padding:8px 16px;font-weight:600;cursor:pointer}
+.tab.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:24px;text-align:center}
+.game{display:none}.game.on{display:block}
+.status{font-weight:600;margin:14px 0;min-height:24px}
+.ttt{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center}
+.cell{height:92px;font-size:2.4rem;font-weight:800;border-radius:16px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.memory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:330px;margin:18px auto}.memory-tile{aspect-ratio:1;border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);font-size:1.5rem;font-weight:800;cursor:pointer;transition:background .15s,transform .15s}.memory-tile:disabled{cursor:default}.memory-tile.flash{background:#facc15;color:#422006;border-color:#eab308;transform:scale(.96)}.memory-tile.correct{background:#bbf7d0;color:#14532d;border-color:#86efac}.reaction-pad{width:100%;min-height:220px;border:0;border-radius:18px;background:#64748b;color:white;font-family:inherit;font-size:1.5rem;font-weight:700;cursor:pointer;padding:24px;transition:background .15s}.reaction-pad.waiting{background:#dc2626}.reaction-pad.ready{background:#16a34a}
+.mc{aspect-ratio:1;font-size:2rem;border-radius:14px;border:1px solid var(--bd);background:var(--ac);color:transparent;cursor:pointer}
+.mc.open{background:var(--bg);color:inherit}.mc.done{background:#bbf7d0;color:inherit}
+input{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:120px;text-align:center}
+canvas{background:var(--bg);border:1px solid var(--bd);border-radius:16px;max-width:100%}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:14px}
+.dpad .btn{padding:12px 0;border-radius:14px}
+</style>
+</head>
+<body>
+<div class="w">
+  <a class="back" href="/">← Back to home</a>
+  <h1>Minigames</h1>
+  <p class="mut">Pick a game and play. Have fun!</p>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card game on" id="g-ttt">
+    <div class="ttt" id="ttt"></div><div class="status" id="ttt-s">Your turn (X)</div>
+    <button class="btn" onclick="tttReset()">New game</button>
+  </div>
+
+  <div class="card game" id="g-mem">
+    <div class="mem" id="mem"></div><div class="status" id="mem-s">Moves: 0</div>
+    <button class="btn" onclick="memReset()">Shuffle</button>
+  </div>
+
+  <div class="card game" id="g-reaction">
+    <p class="mut">Wait until the screen turns green, then click as fast as you can.</p>
+    <button class="reaction-pad" id="reaction-pad" onclick="reactionClick()">Start reaction test</button>
+    <div class="status" id="reaction-s" aria-live="polite">Your best: <span id="reaction-best">—</span></div>
+    <button class="btn" onclick="reactionReset()">Reset</button>
+  </div>
+
+  <div class="card game" id="g-sequence">
+    <p class="mut">Watch the highlighted tiles, then repeat the sequence in the same order.</p>
+    <div class="memory-grid" id="sequence-grid"></div>
+    <div class="status" id="sequence-s" aria-live="polite">Level 1 · Watch carefully!</div>
+    <button class="btn pri" id="sequence-start" onclick="sequenceStart()">Start game</button>
+  </div>
+
+  <div class="card game" id="g-guess">
+    <p class="mut">I’m thinking of a number from 1 to 100.</p>
+    <input id="gi" type="number" min="1" max="100"> <button class="btn pri" onclick="guess()">Guess</button>
+    <div class="status" id="gs">Make your first guess.</div>
+    <button class="btn" onclick="gReset()">New number</button>
+  </div>
+
+  <div class="card game" id="g-snake">
+    <canvas id="cv" width="300" height="300"></canvas>
+    <div class="status" id="ss">Press Start, then use arrow keys or the buttons.</div>
+    <button class="btn pri" onclick="snakeStart()">Start</button>
+    <div class="dpad">
+      <span></span><button class="btn" onclick="dir(0,-1)" aria-label="Up">▲</button><span></span>
+      <button class="btn" onclick="dir(-1,0)" aria-label="Left">◀</button><button class="btn" onclick="dir(0,1)" aria-label="Down">▼</button><button class="btn" onclick="dir(1,0)" aria-label="Right">▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const names = [['ttt', 'Tic-Tac-Toe'], ['mem', 'Memory Match'], ['sequence', 'Memory Grid'], ['reaction', 'Reaction Time'], ['guess', 'Guess the number'], ['snake', 'Snake']];
+$('tabs').innerHTML = names.map((n, i) => '<button class="tab' + (i ? '' : ' on') + '" data-g="' + n[0] + '">' + n[1] + '</button>').join('');
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.game').forEach(g => g.classList.toggle('on', g.id === 'g-' + t.dataset.g));
+  if (t.dataset.g !== 'snake') clearInterval(sTimer);
+});
+
+// Tic-Tac-Toe (you are X, computer is O)
+let b, over, tttThinking = false, tttTimer = null;
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win = p => lines.some(l => l.every(i => b[i] === p));
+function tttReset() { clearTimeout(tttTimer); tttThinking = false; b = Array(9).fill(''); over = false; $('ttt-s').textContent = 'Your turn (X)'; draw(); }
+function draw() { $('ttt').innerHTML = b.map((v, i) => '<button class="cell" onclick="mv(' + i + ')">' + v + '</button>').join(''); }
+function find(p) { for (const l of lines) { const e = l.filter(i => !b[i]); if (e.length === 1 && l.filter(i => b[i] === p).length === 2) return e[0]; } return -1; }
+function mv(i) {
+  if (b[i] || over || tttThinking) return;
+  b[i] = 'X';
+  if (win('X')) { over = true; $('ttt-s').textContent = 'You win! 🎉'; return draw(); }
+  if (b.every(Boolean)) { over = true; $('ttt-s').textContent = 'It’s a draw.'; return draw(); }
+  tttThinking = true;
+  $('ttt-s').textContent = 'Computer is thinking…';
+  draw();
+  tttTimer = setTimeout(() => {
+    let c = find('O'); if (c < 0) c = find('X'); if (c < 0 && !b[4]) c = 4;
+    if (c < 0) { const f = b.map((v, k) => v ? -1 : k).filter(k => k >= 0); c = f[Math.floor(Math.random() * f.length)]; }
+    if (c >= 0) b[c] = 'O';
+    tttThinking = false;
+    if (win('O')) { over = true; $('ttt-s').textContent = 'Computer wins. Try again!'; }
+    else if (b.every(Boolean)) { over = true; $('ttt-s').textContent = 'It’s a draw.'; }
+    else $('ttt-s').textContent = 'Your turn (X)';
+    draw();
+  }, 300);
+}
+tttReset();
+
+// Memory
+let cards, open, moves, lock;
+function memReset() {
+  const e = ['🐱','🐶','🦊','🐼','🐸','🐵','🦁','🐯'];
+  cards = [...e, ...e].sort(() => Math.random() - .5).map(v => ({ v, s: 0 })); open = []; moves = 0; lock = false;
+  $('mem-s').textContent = 'Moves: 0'; memDraw();
+}
+function memDraw() { $('mem').innerHTML = cards.map((c, i) => '<button class="mc ' + (c.s === 1 ? 'open' : c.s === 2 ? 'done' : '') + '" onclick="flip(' + i + ')">' + c.v + '</button>').join(''); }
+function flip(i) {
+  if (lock || cards[i].s) return;
+  cards[i].s = 1; open.push(i); memDraw();
+  if (open.length < 2) return;
+  moves++; lock = true;
+  const [a, c] = open;
+  setTimeout(() => {
+    if (cards[a].v === cards[c].v) cards[a].s = cards[c].s = 2; else cards[a].s = cards[c].s = 0;
+    open = []; lock = false; memDraw();
+    $('mem-s').textContent = cards.every(x => x.s === 2) ? 'Done in ' + moves + ' moves! 🎉' : 'Moves: ' + moves;
+  }, 700);
+}
+memReset();
+
+// Reaction time
+let reactionState = 'idle', reactionTimer = null, reactionStarted = 0;
+const reactionBestKey = 'kasper-minigame-reaction-best';
+function reactionBestRender() {
+  const best = localStorage.getItem(reactionBestKey);
+  $('reaction-best').textContent = best ? best + ' ms' : '—';
+}
+function reactionReset() {
+  clearTimeout(reactionTimer); reactionState = 'idle';
+  const pad = $('reaction-pad'); pad.className = 'reaction-pad';
+  pad.textContent = 'Start reaction test';
+  $('reaction-s').textContent = 'Click start, then wait for green.';
+  reactionBestRender();
+}
+function reactionClick() {
+  const pad = $('reaction-pad');
+  if (reactionState === 'idle' || reactionState === 'result' || reactionState === 'early') {
+    clearTimeout(reactionTimer); reactionState = 'waiting'; pad.className = 'reaction-pad waiting';
+    pad.textContent = 'Wait for green…'; $('reaction-s').textContent = 'Don’t click yet!';
+    reactionTimer = setTimeout(() => {
+      if (reactionState !== 'waiting') return;
+      reactionState = 'ready'; reactionStarted = performance.now();
+      pad.className = 'reaction-pad ready'; pad.textContent = 'CLICK NOW!';
+      $('reaction-s').textContent = 'Go! Go! Go!';
+    }, 1200 + Math.random() * 2800);
+  } else if (reactionState === 'waiting') {
+    clearTimeout(reactionTimer); reactionState = 'early'; pad.className = 'reaction-pad';
+    pad.textContent = 'Too soon! Try again'; $('reaction-s').textContent = 'False start — wait until the screen turns green.';
+  } else if (reactionState === 'ready') {
+    const ms = Math.round(performance.now() - reactionStarted); reactionState = 'result';
+    pad.className = 'reaction-pad'; pad.textContent = ms + ' ms — play again';
+    const old = Number(localStorage.getItem(reactionBestKey)) || Infinity;
+    if (ms < old) { localStorage.setItem(reactionBestKey, String(ms)); $('reaction-s').textContent = 'New personal best! ' + ms + ' ms 🎉'; }
+    else $('reaction-s').textContent = 'Your time: ' + ms + ' ms · Best: ' + old + ' ms';
+    reactionBestRender();
+  }
+}
+reactionBestRender();
+
+// Memory Grid sequence recall
+let sequence = [], sequenceInput = 0, sequenceLevel = 1, sequenceLocked = true, sequenceFlashTimer = null;
+function sequenceDraw() {
+  $('sequence-grid').innerHTML = Array.from({length:9}, (_,i) => '<button class="memory-tile" data-tile="'+i+'" onclick="sequencePick('+i+')" aria-label="Tile '+(i+1)+'">'+(i+1)+'</button>').join('');
+}
+function sequenceFlash(i, cls='flash', duration=420) {
+  const tile = $('sequence-grid').querySelector('[data-tile="'+i+'"]');
+  if (!tile) return;
+  tile.classList.add(cls); setTimeout(() => tile.classList.remove(cls), duration);
+}
+function sequenceStart() {
+  clearTimeout(sequenceFlashTimer); sequence = []; sequenceInput = 0; sequenceLevel = 1;
+  $('sequence-start').textContent = 'Restart game'; sequenceNext();
+}
+function sequenceNext() {
+  sequenceLocked = true; sequenceInput = 0;
+  sequence.push(Math.floor(Math.random()*9));
+  $('sequence-s').textContent = 'Level ' + sequenceLevel + ' · Memorise ' + sequence.length + (sequence.length === 1 ? ' tile' : ' tiles');
+  const tiles = [...$('sequence-grid').querySelectorAll('.memory-tile')]; tiles.forEach(t => { t.disabled = true; t.classList.remove('correct'); });
+  let i = 0;
+  const show = () => {
+    if (i >= sequence.length) {
+      sequenceLocked = false; tiles.forEach(t => t.disabled = false);
+      $('sequence-s').textContent = 'Your turn! Repeat the ' + sequence.length + '-tile sequence.';
+      return;
+    }
+    sequenceFlash(sequence[i++]); sequenceFlashTimer = setTimeout(show, 650);
+  };
+  sequenceFlashTimer = setTimeout(show, 500);
+}
+function sequencePick(i) {
+  if (sequenceLocked) return;
+  if (i !== sequence[sequenceInput]) {
+    sequenceLocked = true; $('sequence-s').textContent = 'Game over! You reached level ' + sequenceLevel + '. Press Restart to try again.';
+    $('sequence-grid').querySelectorAll('.memory-tile').forEach(t => t.disabled = true);
+    return;
+  }
+  sequenceFlash(i, 'correct', 260); sequenceInput++;
+  if (sequenceInput === sequence.length) {
+    sequenceLocked = true; sequenceLevel++;
+    $('sequence-s').textContent = 'Perfect! Next level…';
+    sequenceFlashTimer = setTimeout(sequenceNext, 850);
+  }
+}
+sequenceDraw();
+
+// Guess the number
+let secret, tries;
+function gReset() { secret = 1 + Math.floor(Math.random() * 100); tries = 0; $('gs').textContent = 'Make your first guess.'; $('gi').value = ''; }
+function guess() {
+  const n = +$('gi').value; if (!n || n < 1 || n > 100) { $('gs').textContent = 'Enter a number from 1 to 100.'; return; }
+  tries++;
+  $('gs').textContent = n === secret ? 'Correct! You got it in ' + tries + ' tries 🎉' : (n < secret ? 'Too low.' : 'Too high.') + ' Tries: ' + tries;
+}
+$('gi').addEventListener('keydown', e => { if (e.key === 'Enter') guess(); });
+gReset();
+
+// Snake
+const cv = $('cv'), x = cv.getContext('2d'), G = 15, N = 20;
+let sn, d, food, score, sTimer;
+function dir(dx, dy) { if (sn && (dx !== -d[0] || dy !== -d[1])) d = [dx, dy]; }
+addEventListener('keydown', e => {
+  const m = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0] }[e.key];
+  if (m) { e.preventDefault(); dir(...m); }
+});
+function snakeStart() {
+  clearInterval(sTimer);
+  sn = [[10, 10], [9, 10], [8, 10]]; d = [1, 0]; score = 0; place(); $('ss').textContent = 'Score: 0';
+  sTimer = setInterval(step, 120);
+}
+function place() { do { food = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (sn.some(s => s[0] === food[0] && s[1] === food[1])); }
+function step() {
+  const h = [sn[0][0] + d[0], sn[0][1] + d[1]];
+  if (h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || sn.some(s => s[0] === h[0] && s[1] === h[1])) {
+    clearInterval(sTimer); $('ss').textContent = 'Game over. Score: ' + score; return;
+  }
+  sn.unshift(h);
+  if (h[0] === food[0] && h[1] === food[1]) { score++; place(); $('ss').textContent = 'Score: ' + score; } else sn.pop();
+  x.clearRect(0, 0, 300, 300);
+  x.fillStyle = '#f43f5e'; x.fillRect(food[0] * G, food[1] * G, G - 1, G - 1);
+  x.fillStyle = '#0ea5e9'; sn.forEach(s => x.fillRect(s[0] * G, s[1] * G, G - 1, G - 1));
+}
+</script>
+</body>
+</html>
